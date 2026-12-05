@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subscriptions</title>
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Subscriptions">
+<style>
+/* VOICE: plain, exact, a household ledger with timetable discipline
+   IDEA: a Swiss departure board for bills: each month is a board, each payment a row you tick off
+   PICTURE: the month's checklist itself, big hanging prices, a red progress rule
+   COLOUR and TYPE: white, black, signal red, one grey; Archivo wide 800 + Archivo
+   LAYOUT: strict left edge, thick top rule, board first, totals, then the full list */
+body{padding-bottom:env(safe-area-inset-bottom)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1000px;margin:0 auto}
+.top{border-top:10px solid var(--ink)}
+h1,h2{font-stretch:112%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:26px;margin-bottom:14px}
+.nav{display:flex;align-items:center;gap:8px;margin:18px 0 22px;flex-wrap:wrap}
+.nav b{font-size:22px;font-stretch:112%;min-width:9em}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:none;border-radius:0;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg)}button.sq{width:44px;padding:0;font-size:20px}
+button.link{border:0;padding:0 8px;color:var(--grey);font-weight:500}button.link:hover{color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.fig{border-top:2px solid var(--ink);padding-top:6px}.fig span{display:block;font-size:13px;color:var(--grey)}
+.fig strong{font-size:clamp(24px,4.5vw,40px);font-stretch:112%;font-weight:800;white-space:nowrap}
+.fig.left strong{color:var(--red)}
+.bar{height:8px;background:var(--soft);margin-bottom:22px}.bar i{display:block;height:100%;background:var(--red);transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.row{font-size:17px;color:var(--ink);display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row input{width:26px;height:26px;accent-color:var(--red);margin:0 0 0 4px;cursor:pointer}
+.row .n{font-weight:600;overflow-wrap:anywhere}.row .p{font-size:22px;font-weight:800;font-stretch:112%;white-space:nowrap;text-align:right}
+.row.done .n,.row.done .p{color:var(--grey);text-decoration:line-through}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1.5px solid currentColor;margin-left:8px;white-space:nowrap;vertical-align:2px}
+.tag.y{color:var(--red)}.note{color:var(--grey);font-size:14px;margin-top:10px}
+.empty{padding:22px 0;color:var(--grey);border-bottom:1px solid var(--line)}
+.alt{background:var(--soft)}
+.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tot strong{font-size:clamp(20px,3vw,28px)}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;color:var(--grey);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:middle}td.r,th.r{text-align:right;white-space:nowrap}td.num{font-weight:700}
+form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end;margin-top:18px;padding:16px;border:2px solid var(--ink)}
+label{font-size:13px;color:var(--grey);display:grid;gap:4px}
+input,select{min-height:44px;padding:0 10px;border:1.5px solid var(--grey);background:var(--bg);border-radius:0;width:100%}
+.err{color:var(--red);font-size:14px;grid-column:1/-1;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;z-index:5}
+.toast button{border-color:var(--bg);color:var(--bg);min-height:36px}
+.sync{font-size:13px;color:var(--grey);margin-top:6px;min-height:1.4em}
+@media(max-width:700px){form{grid-template-columns:1fr 1fr}form .nm{grid-column:1/-1}.tot{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.figs{grid-template-columns:1fr 1fr 1fr;gap:8px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--grey);font-size:13px}.stack td:empty{display:none}}
+</style></head><body>
+<script id="state" type="application/json">{"subs":[{"id":"s1","name":"Netflix","price":9.99,"cycle":"m","start":"2026-01"},{"id":"s2","name":"Spotify Premium","price":10.99,"cycle":"m","start":"2026-01"},{"id":"s3","name":"Google One 100 GB","price":1.99,"cycle":"m","start":"2026-01"},{"id":"s4","name":"Amazon Prime","price":69.9,"cycle":"y","month":11,"start":"2026-01"},{"id":"s5","name":"Microsoft 365 Family","price":99,"cycle":"y","month":3,"start":"2026-01"}],"paid":{"2026-11":["s1"]},"sample":true}</script>
+<script>{
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>'€'+(Math.round(n*100)/100).toLocaleString('et-EE',{minimumFractionDigits:2,maximumFractionDigits:2});
+let S;try{S=JSON.parse(document.getElementById('state').textContent)}catch(e){S={subs:[],paid:{}}}
+try{const l=localStorage.getItem('subs-data');if(l)S=JSON.parse(l)}catch(e){}
+S.v=S.v||0;
+const now=new Date();let cur={y:now.getFullYear(),m:now.getMonth()+1};
+const key=c=>c.y+'-'+String(c.m).padStart(2,'0');
+let editing=null;
+const app=document.createElement('div');document.body.prepend(app);
+app.innerHTML=`<section class="band top"><div class="wrap">
+<h1>Subscriptions</h1>
+<div class="nav"><button class="sq" id="prev" aria-label="Previous month">‹</button><b id="mon"></b><button class="sq" id="next" aria-label="Next month">›</button><button class="link" id="today">This month</button></div>
+<div class="figs"><div class="fig"><span>Due this month</span><strong id="fDue"></strong></div><div class="fig"><span>Paid</span><strong id="fPaid"></strong></div><div class="fig left"><span>Still to pay</span><strong id="fLeft"></strong></div></div>
+<div class="bar"><i id="bar"></i></div>
+<div id="list"></div><p class="note" id="lnote"></p><p class="sync" id="sync"></p>
+</div></section>
+<section class="band alt"><div class="wrap"><h2>Totals</h2><div class="tot" id="tot"></div></div></section>
+<section class="band"><div class="wrap"><h2>All subscriptions</h2><p class="note" id="samp"></p>
+<table class="stack"><thead><tr><th>Name</th><th>Billing</th><th>Renews</th><th class="r">Price</th><th class="r">Per year</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+<form id="f" novalidate><label class="nm">Name<input id="iN" autocomplete="off" placeholder="e.g. YouTube Premium"></label>
+<label>Price (€)<input id="iP" inputmode="decimal" placeholder="0.00"></label>
+<label>Billing<select id="iC"><option value="m">Monthly</option><option value="y">Yearly</option></select></label>
+<label id="mL">Renewal month<select id="iM">${MONTHS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}</select></label>
+<div style="display:flex;gap:8px"><button class="pri" id="sub">Add</button><button type="button" class="link" id="cancel" hidden>Cancel</button></div><p class="err" id="err"></p></form>
+<div class="nav" style="margin-top:22px"><button type="button" id="exp">Export backup</button><button type="button" id="imp">Import backup</button><input type="file" id="file" accept="application/json,.json" hidden></div><p class="note">Your data is stored only on this device. Export a backup now and then to move it or keep it safe.</p>
+</div></section><div id="toastBox"></div>`;
+const $=id=>document.getElementById(id);
+const due=c=>S.subs.filter(s=>key(c)>=(s.start||'0000')&&(s.cycle==='m'||+s.month===c.m));
+function render(){
+  const k=key(cur),d=due(cur),p=new Set(S.paid[k]||[]);
+  $('mon').textContent=MONTHS[cur.m-1]+' '+cur.y;
+  const tot=d.reduce((a,s)=>a+s.price,0),pd=d.filter(s=>p.has(s.id)).reduce((a,s)=>a+s.price,0);
+  $('fDue').textContent=eur(tot);$('fPaid').textContent=eur(pd);$('fLeft').textContent=eur(tot-pd);
+  $('bar').style.width=(tot?pd/tot*100:0)+'%';
+  $('list').innerHTML=d.length?d.map(s=>`<label class="row${p.has(s.id)?' done':''}"><input type="checkbox" data-id="${esc(s.id)}"${p.has(s.id)?' checked':''}><span class="n">${esc(s.name)}<span class="tag${s.cycle==='y'?' y':''}">${s.cycle==='y'?'Yearly':'Monthly'}</span></span><span class="p">${eur(s.price)}</span></label>`).join(''):'<div class="empty">Nothing due this month. Add a subscription below.</div>';
+  const ny=S.subs.filter(s=>s.cycle==='y'&&+s.month!==cur.m).length;
+  $('lnote').textContent=(d.length?`${d.filter(s=>p.has(s.id)).length} of ${d.length} paid. `:'')+(ny?`${ny} yearly subscription${ny>1?'s':''} not due this month.`:'');
+  const m=S.subs.filter(s=>s.cycle==='m'),y=S.subs.filter(s=>s.cycle==='y');
+  const mt=m.reduce((a,s)=>a+s.price,0),yt=y.reduce((a,s)=>a+s.price,0),year=mt*12+yt;
+  $('tot').innerHTML=[['Monthly subscriptions',eur(mt)+' /mo',m.length+' active'],['Yearly subscriptions',eur(yt)+' /yr',y.length+' active'],['Total per year',eur(year),'all subscriptions'],['Average per month',eur(year/12),'yearly ones spread out']].map(t=>`<div class="fig"><span>${t[0]}</span><strong>${t[1]}</strong><span>${t[2]}</span></div>`).join('');
+  $('tb').innerHTML=S.subs.length?S.subs.map(s=>`<tr><td data-l="Name"><b>${esc(s.name)}</b></td><td data-l="Billing"><span class="tag${s.cycle==='y'?' y':''}" style="margin:0">${s.cycle==='y'?'Yearly':'Monthly'}</span></td><td data-l="Renews">${s.cycle==='y'?MONTHS[s.month-1]:'Every month'}</td><td class="r num" data-l="Price">${eur(s.price)}</td><td class="r" data-l="Per year">${eur(s.cycle==='y'?s.price:s.price*12)}</td><td class="r" data-l=""><button class="link" data-ed="${esc(s.id)}">Edit</button><button class="link" data-del="${esc(s.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No subscriptions yet.</td></tr>';
+  $('samp').textContent=S.sample?'These are sample entries to show how it works — edit or delete them and add your own.':'';
+  $('mL').style.visibility=$('iC').value==='y'?'visible':'hidden';
+}
+function save(){
+  S.v++;try{localStorage.setItem('subs-data',JSON.stringify(S));$('sync').textContent=''}catch(e){$('sync').textContent='Could not save on this device.'}
+  render();
+}
+function toast(msg,undo){$('toastBox').innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button id="undo">Undo</button>':''}</div>`;
+  if(undo)$('undo').onclick=()=>{undo();$('toastBox').innerHTML=''};setTimeout(()=>{$('toastBox').innerHTML=''},6000)}
+$('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const k=key(cur),a=new Set(S.paid[k]||[]);e.target.checked?a.add(id):a.delete(id);S.paid[k]=[...a];save()});
+const step=n=>{cur.m+=n;if(cur.m<1){cur.m=12;cur.y--}if(cur.m>12){cur.m=1;cur.y++}render()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('today').onclick=()=>{cur={y:now.getFullYear(),m:now.getMonth()+1};render()};
+$('iC').onchange=render;
+$('tb').addEventListener('click',e=>{const ed=e.target.dataset.ed,dl=e.target.dataset.del;
+  if(ed){const s=S.subs.find(x=>x.id===ed);editing=ed;$('iN').value=s.name;$('iP').value=s.price;$('iC').value=s.cycle;$('iM').value=s.month||cur.m;$('sub').textContent='Save';$('cancel').hidden=false;render();$('iN').focus();$('f').scrollIntoView({block:'center'})}
+  if(dl){const i=S.subs.findIndex(x=>x.id===dl),s=S.subs[i];S.subs.splice(i,1);save();toast(`Deleted ${s.name}`,()=>{S.subs.splice(i,0,s);save()})}});
+const reset=()=>{editing=null;$('f').reset();$('iM').value=cur.m;$('sub').textContent='Add';$('cancel').hidden=true;$('err').textContent='';render()};
+$('cancel').onclick=reset;
+$('f').addEventListener('submit',e=>{e.preventDefault();const name=$('iN').value.trim(),price=parseFloat($('iP').value.replace(',','.').replace(/[€\s]/g,''));
+  if(!name){$('err').textContent='Give it a name.';return}if(!(price>=0)){$('err').textContent='Enter a price, e.g. 9.99';return}
+  const c=$('iC').value,o={name,price:Math.round(price*100)/100,cycle:c};if(c==='y')o.month=+$('iM').value;
+  if(editing){const s=S.subs.find(x=>x.id===editing);Object.assign(s,o);if(c==='m')delete s.month}
+  else S.subs.push({id:'s'+Date.now().toString(36),start:key(cur)<key({y:now.getFullYear(),m:now.getMonth()+1})?key(cur):key({y:now.getFullYear(),m:now.getMonth()+1}),...o});
+  S.sample=false;reset();save()});
+$('iM').value=cur.m;render();
+$('exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='subscriptions-backup-'+key({y:now.getFullYear(),m:now.getMonth()+1})+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.subs)||typeof d.paid!=='object')throw 0;const old=S;S=d;save();toast('Backup restored',()=>{S=old;save()})}catch(_){toast('That file is not a valid backup')}e.target.value=''};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}</script>
+</body></html>
