@@ -36,15 +36,21 @@ button.link{border:0;padding:0 8px;color:var(--grey);font-weight:500}button.link
 .fig.left strong{color:var(--red)}
 .bar{height:8px;background:var(--soft);margin-bottom:22px}.bar i{display:block;height:100%;background:var(--red);transition:width .4s}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.row{font-size:17px;color:var(--ink);display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row{font-size:17px;color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:12px;cursor:pointer;font-size:17px;color:var(--ink)}
+.row button.p{border:0;padding:0 4px;min-height:44px;border-bottom:2px dotted var(--grey)}.row button.p:hover{border-bottom-color:var(--red)}
+.row small{display:block;font-size:13px;color:var(--grey);font-weight:500;text-decoration:none}.row small.ch{color:var(--red)}
+.row button.p.need{font-size:15px;font-weight:700;color:var(--red);border-bottom-color:var(--red)}
+.row.ed{grid-template-columns:minmax(0,1fr)}.amt{display:flex;gap:8px;align-items:center;padding-left:56px}.amt input{flex:1;max-width:12em}
+.tag.v{color:light-dark(#0b5cad,#6fb0f5)}
 .row input{width:26px;height:26px;accent-color:var(--red);margin:0 0 0 4px;cursor:pointer}
 .row .n{font-weight:600;overflow-wrap:anywhere}.row .p{font-size:22px;font-weight:800;font-stretch:112%;white-space:nowrap;text-align:right}
-.row.done .n,.row.done .p{color:var(--grey);text-decoration:line-through}
+.row.done .n,.row.done .p{color:var(--grey)}.row.done .nm,.row.done .p{text-decoration:line-through}.row.done small{text-decoration:none}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1.5px solid currentColor;margin-left:8px;white-space:nowrap;vertical-align:2px}
 .tag.y{color:var(--red)}.note{color:var(--grey);font-size:14px;margin-top:10px}
 .empty{padding:22px 0;color:var(--grey);border-bottom:1px solid var(--line)}
 .alt{background:var(--soft)}
-.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
 .tot strong{font-size:clamp(20px,3vw,28px)}
 table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;color:var(--grey);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px}
 td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:middle}td.r,th.r{text-align:right;white-space:nowrap}td.num{font-weight:700}
@@ -58,7 +64,7 @@ input,select{min-height:44px;padding:0 10px;border:1.5px solid var(--grey);backg
 @media(max-width:700px){form{grid-template-columns:1fr 1fr}form .nm{grid-column:1/-1}.tot{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.figs{grid-template-columns:1fr 1fr 1fr;gap:8px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--grey);font-size:13px}.stack td:empty{display:none}}
 </style></head><body>
-<script id="state" type="application/json">{"subs":[{"id":"s1","name":"Netflix","price":9.99,"cycle":"m","start":"2026-01"},{"id":"s2","name":"Spotify Premium","price":10.99,"cycle":"m","start":"2026-01"},{"id":"s3","name":"Google One 100 GB","price":1.99,"cycle":"m","start":"2026-01"},{"id":"s4","name":"Amazon Prime","price":69.9,"cycle":"y","month":11,"start":"2026-01"},{"id":"s5","name":"Microsoft 365 Family","price":99,"cycle":"y","month":3,"start":"2026-01"}],"paid":{"2026-11":["s1"]},"sample":true}</script>
+<script id="state" type="application/json">{"subs":[{"id":"s1","name":"Netflix","price":9.99,"cycle":"m","start":"2026-01"},{"id":"s2","name":"Spotify Premium","price":10.99,"cycle":"m","start":"2026-01"},{"id":"s3","name":"Google One 100 GB","price":1.99,"cycle":"m","start":"2026-01"},{"id":"s6","name":"Electricity","price":15,"cycle":"v","start":"2026-01"},{"id":"s4","name":"Amazon Prime","price":69.9,"cycle":"y","month":11,"start":"2026-01"},{"id":"s5","name":"Microsoft 365 Family","price":99,"cycle":"y","month":3,"start":"2026-01"}],"paid":{"2026-11":["s1"]},"sample":true}</script>
 <script>{
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -81,29 +87,41 @@ app.innerHTML=`<section class="band top"><div class="wrap">
 <section class="band"><div class="wrap"><h2>All subscriptions</h2><p class="note" id="samp"></p>
 <table class="stack"><thead><tr><th>Name</th><th>Billing</th><th>Renews</th><th class="r">Price</th><th class="r">Per year</th><th></th></tr></thead><tbody id="tb"></tbody></table>
 <form id="f" novalidate><label class="nm">Name<input id="iN" autocomplete="off" placeholder="e.g. YouTube Premium"></label>
-<label>Price (€)<input id="iP" inputmode="decimal" placeholder="0.00"></label>
-<label>Billing<select id="iC"><option value="m">Monthly</option><option value="y">Yearly</option></select></label>
+<label><span id="pL">Price (€)</span><input id="iP" inputmode="decimal" placeholder="0.00"></label>
+<label>Billing<select id="iC"><option value="m">Monthly</option><option value="v">Monthly, amount varies</option><option value="y">Yearly</option></select></label>
 <label id="mL">Renewal month<select id="iM">${MONTHS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}</select></label>
 <div style="display:flex;gap:8px"><button class="pri" id="sub">Add</button><button type="button" class="link" id="cancel" hidden>Cancel</button></div><p class="err" id="err"></p></form>
 <div class="nav" style="margin-top:22px"><button type="button" id="exp">Export backup</button><button type="button" id="imp">Import backup</button><input type="file" id="file" accept="application/json,.json" hidden></div><p class="note">Your data is stored only on this device. Export a backup now and then to move it or keep it safe.</p>
 </div></section><div id="toastBox"></div>`;
 const $=id=>document.getElementById(id);
-const due=c=>S.subs.filter(s=>key(c)>=(s.start||'0000')&&(s.cycle==='m'||+s.month===c.m));
+S.amt=S.amt||{};
+let amtEdit=null;
+const due=c=>S.subs.filter(s=>key(c)>=(s.start||'0000')&&(s.cycle!=='y'||+s.month===c.m));
+const has=(s,k)=>S.amt[k]&&S.amt[k][s.id]!=null;
+const amtOf=(s,k)=>has(s,k)?S.amt[k][s.id]:s.price;
+const TAG={m:['Monthly',''],v:['Varies',' v'],y:['Yearly',' y']};
+const tag=(s,st='')=>`<span class="tag${TAG[s.cycle][1]}"${st}>${TAG[s.cycle][0]}</span>`;
+const num=v=>parseFloat(String(v).replace(',','.').replace(/[€\s]/g,''));
 function render(){
   const k=key(cur),d=due(cur),p=new Set(S.paid[k]||[]);
   $('mon').textContent=MONTHS[cur.m-1]+' '+cur.y;
-  const tot=d.reduce((a,s)=>a+s.price,0),pd=d.filter(s=>p.has(s.id)).reduce((a,s)=>a+s.price,0);
+  const tot=d.reduce((a,s)=>a+amtOf(s,k),0),pd=d.filter(s=>p.has(s.id)).reduce((a,s)=>a+amtOf(s,k),0);
   $('fDue').textContent=eur(tot);$('fPaid').textContent=eur(pd);$('fLeft').textContent=eur(tot-pd);
   $('bar').style.width=(tot?pd/tot*100:0)+'%';
-  $('list').innerHTML=d.length?d.map(s=>`<label class="row${p.has(s.id)?' done':''}"><input type="checkbox" data-id="${esc(s.id)}"${p.has(s.id)?' checked':''}><span class="n">${esc(s.name)}<span class="tag${s.cycle==='y'?' y':''}">${s.cycle==='y'?'Yearly':'Monthly'}</span></span><span class="p">${eur(s.price)}</span></label>`).join(''):'<div class="empty">Nothing due this month. Add a subscription below.</div>';
+  $('list').innerHTML=d.length?d.map(s=>{const o=has(s,k),a=amtOf(s,k),need=s.cycle==='v'&&!o;
+    const sub=o&&a!==s.price?`<small class="ch">This month only · usual ${eur(s.price)}</small>`:need?`<small>Usually about ${eur(s.price)}</small>`:'';
+    const right=amtEdit===s.id?`<div class="amt"><input id="aI" inputmode="decimal" aria-label="Amount for ${esc(MONTHS[cur.m-1])}" value="${o?a:''}" placeholder="${s.price}"><button class="pri" data-asave="${esc(s.id)}">Save</button>${o?`<button class="link" data-aclr="${esc(s.id)}">Use usual</button>`:''}<button class="link" data-acan="1">Cancel</button></div>`
+      :`<button class="p${need?' need':''}" data-amt="${esc(s.id)}" aria-label="Change ${esc(s.name)} amount for this month">${need?'Enter amount':eur(a)}</button>`;
+    return `<div class="row${p.has(s.id)?' done':''}${amtEdit===s.id?' ed':''}"><label class="chk"><input type="checkbox" data-id="${esc(s.id)}"${p.has(s.id)?' checked':''}><span class="n"><span class="nm">${esc(s.name)}</span>${tag(s)}${sub}</span></label>${right}</div>`}).join(''):'<div class="empty">Nothing due this month. Add a subscription below.</div>';
   const ny=S.subs.filter(s=>s.cycle==='y'&&+s.month!==cur.m).length;
-  $('lnote').textContent=(d.length?`${d.filter(s=>p.has(s.id)).length} of ${d.length} paid. `:'')+(ny?`${ny} yearly subscription${ny>1?'s':''} not due this month.`:'');
-  const m=S.subs.filter(s=>s.cycle==='m'),y=S.subs.filter(s=>s.cycle==='y');
-  const mt=m.reduce((a,s)=>a+s.price,0),yt=y.reduce((a,s)=>a+s.price,0),year=mt*12+yt;
-  $('tot').innerHTML=[['Monthly subscriptions',eur(mt)+' /mo',m.length+' active'],['Yearly subscriptions',eur(yt)+' /yr',y.length+' active'],['Total per year',eur(year),'all subscriptions'],['Average per month',eur(year/12),'yearly ones spread out']].map(t=>`<div class="fig"><span>${t[0]}</span><strong>${t[1]}</strong><span>${t[2]}</span></div>`).join('');
-  $('tb').innerHTML=S.subs.length?S.subs.map(s=>`<tr><td data-l="Name"><b>${esc(s.name)}</b></td><td data-l="Billing"><span class="tag${s.cycle==='y'?' y':''}" style="margin:0">${s.cycle==='y'?'Yearly':'Monthly'}</span></td><td data-l="Renews">${s.cycle==='y'?MONTHS[s.month-1]:'Every month'}</td><td class="r num" data-l="Price">${eur(s.price)}</td><td class="r" data-l="Per year">${eur(s.cycle==='y'?s.price:s.price*12)}</td><td class="r" data-l=""><button class="link" data-ed="${esc(s.id)}">Edit</button><button class="link" data-del="${esc(s.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No subscriptions yet.</td></tr>';
+  $('lnote').textContent=(d.length?`${d.filter(s=>p.has(s.id)).length} of ${d.length} paid. Tap a price to change it for this month only. `:'')+(ny?`${ny} yearly subscription${ny>1?'s':''} not due this month.`:'');
+  const m=S.subs.filter(s=>s.cycle==='m'),v=S.subs.filter(s=>s.cycle==='v'),y=S.subs.filter(s=>s.cycle==='y');
+  const sum=a=>a.reduce((t,s)=>t+s.price,0),mt=sum(m),vt=sum(v),yt=sum(y),year=(mt+vt)*12+yt;
+  let spent=0;for(const [mk,ids] of Object.entries(S.paid))if(mk.startsWith(cur.y+'-'))for(const id of ids){const s=S.subs.find(x=>x.id===id);if(s)spent+=amtOf(s,mk)}
+  $('tot').innerHTML=[['Fixed monthly',eur(mt)+' /mo',m.length+' active'],['Varying monthly',eur(vt)+' /mo',v.length+' active · usual amounts'],['Yearly',eur(yt)+' /yr',y.length+' active'],['Expected per year',eur(year),'using usual prices'],['Average per month',eur(year/12),'yearly ones spread out'],['Paid in '+cur.y,eur(spent),'actual amounts ticked off']].map(t=>`<div class="fig"><span>${t[0]}</span><strong>${t[1]}</strong><span>${t[2]}</span></div>`).join('');
+  $('tb').innerHTML=S.subs.length?S.subs.map(s=>`<tr><td data-l="Name"><b>${esc(s.name)}</b></td><td data-l="Billing">${tag(s,' style="margin:0"')}</td><td data-l="Renews">${s.cycle==='y'?MONTHS[s.month-1]:'Every month'}</td><td class="r num" data-l="Price">${s.cycle==='v'?'~':''}${eur(s.price)}</td><td class="r" data-l="Per year">${eur(s.cycle==='y'?s.price:s.price*12)}</td><td class="r" data-l=""><button class="link" data-ed="${esc(s.id)}">Edit</button><button class="link" data-del="${esc(s.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No subscriptions yet.</td></tr>';
   $('samp').textContent=S.sample?'These are sample entries to show how it works — edit or delete them and add your own.':'';
-  $('mL').style.visibility=$('iC').value==='y'?'visible':'hidden';
+  $('mL').style.visibility=$('iC').value==='y'?'visible':'hidden';$('pL').textContent=$('iC').value==='v'?'Usual amount (€)':'Price (€)';
 }
 function save(){
   S.v++;try{localStorage.setItem('subs-data',JSON.stringify(S));$('sync').textContent=''}catch(e){$('sync').textContent='Could not save on this device.'}
@@ -111,19 +129,26 @@ function save(){
 }
 function toast(msg,undo){$('toastBox').innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button id="undo">Undo</button>':''}</div>`;
   if(undo)$('undo').onclick=()=>{undo();$('toastBox').innerHTML=''};setTimeout(()=>{$('toastBox').innerHTML=''},6000)}
+$('list').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const k=key(cur),d=t.dataset;
+  if(d.amt){amtEdit=d.amt;render();const i=$('aI');i.focus();i.select();return}
+  if(d.acan){amtEdit=null;render();return}
+  if(d.aclr){if(S.amt[k]){delete S.amt[k][d.aclr];if(!Object.keys(S.amt[k]).length)delete S.amt[k]}amtEdit=null;save();return}
+  if(d.asave){const v=num($('aI').value);if($('aI').value.trim()===''){amtEdit=null;render();return}if(!(v>=0)){$('aI').setCustomValidity('Enter an amount');$('aI').reportValidity();return}
+    (S.amt[k]=S.amt[k]||{})[d.asave]=Math.round(v*100)/100;amtEdit=null;save()}});
+$('list').addEventListener('keydown',e=>{if(e.target.id!=='aI')return;if(e.key==='Enter'){e.preventDefault();$('list').querySelector('[data-asave]').click()}if(e.key==='Escape'){amtEdit=null;render()}});
 $('list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const k=key(cur),a=new Set(S.paid[k]||[]);e.target.checked?a.add(id):a.delete(id);S.paid[k]=[...a];save()});
-const step=n=>{cur.m+=n;if(cur.m<1){cur.m=12;cur.y--}if(cur.m>12){cur.m=1;cur.y++}render()};
+const step=n=>{amtEdit=null;cur.m+=n;if(cur.m<1){cur.m=12;cur.y--}if(cur.m>12){cur.m=1;cur.y++}render()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('today').onclick=()=>{cur={y:now.getFullYear(),m:now.getMonth()+1};render()};
 $('iC').onchange=render;
 $('tb').addEventListener('click',e=>{const ed=e.target.dataset.ed,dl=e.target.dataset.del;
   if(ed){const s=S.subs.find(x=>x.id===ed);editing=ed;$('iN').value=s.name;$('iP').value=s.price;$('iC').value=s.cycle;$('iM').value=s.month||cur.m;$('sub').textContent='Save';$('cancel').hidden=false;render();$('iN').focus();$('f').scrollIntoView({block:'center'})}
-  if(dl){const i=S.subs.findIndex(x=>x.id===dl),s=S.subs[i];S.subs.splice(i,1);save();toast(`Deleted ${s.name}`,()=>{S.subs.splice(i,0,s);save()})}});
+  if(dl){const i=S.subs.findIndex(x=>x.id===dl),s=S.subs[i];S.subs.splice(i,1);amtEdit=null;save();toast(`Deleted ${s.name}`,()=>{S.subs.splice(i,0,s);save()})}});
 const reset=()=>{editing=null;$('f').reset();$('iM').value=cur.m;$('sub').textContent='Add';$('cancel').hidden=true;$('err').textContent='';render()};
 $('cancel').onclick=reset;
-$('f').addEventListener('submit',e=>{e.preventDefault();const name=$('iN').value.trim(),price=parseFloat($('iP').value.replace(',','.').replace(/[€\s]/g,''));
+$('f').addEventListener('submit',e=>{e.preventDefault();const name=$('iN').value.trim(),c0=$('iC').value,price=$('iP').value.trim()===''&&c0==='v'?0:num($('iP').value);
   if(!name){$('err').textContent='Give it a name.';return}if(!(price>=0)){$('err').textContent='Enter a price, e.g. 9.99';return}
   const c=$('iC').value,o={name,price:Math.round(price*100)/100,cycle:c};if(c==='y')o.month=+$('iM').value;
-  if(editing){const s=S.subs.find(x=>x.id===editing);Object.assign(s,o);if(c==='m')delete s.month}
+  if(editing){const s=S.subs.find(x=>x.id===editing);Object.assign(s,o);if(c!=='y')delete s.month}
   else S.subs.push({id:'s'+Date.now().toString(36),start:key(cur)<key({y:now.getFullYear(),m:now.getMonth()+1})?key(cur):key({y:now.getFullYear(),m:now.getMonth()+1}),...o});
   S.sample=false;reset();save()});
 $('iM').value=cur.m;render();
